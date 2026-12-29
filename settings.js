@@ -27,16 +27,27 @@ function section(title, lead, ...body) {
   return h('section', { class: 'card set-section' }, h('h2', { class: 'card-title' }, title), lead && h('p', { class: 'set-lead' }, lead), body);
 }
 
-/** Phone: the team's chicken song, kept in the team's cloud data and downloaded by every phone. */
+/**
+ * Phone: the team's chicken song. Set once for the whole team; every phone downloads it by itself.
+ * Once set it shows here as it is, with nothing to change.
+ */
 function songSection() {
   const team = S.data && S.data.song;
-  const here = localSong();
+  if (team) {
+    const here = localSong();
+    const ready = here && here.version === team.version;
+    return section(
+      'Chicken song',
+      'Plays on every phone when someone taps To make your day better. It is set for the whole team and each phone downloads it by itself, then plays it without signal too.',
+      h('p', { class: 'cloud-who' }, icon(ready ? 'check' : 'cloud'), h('strong', {}, team.name), h('span', { class: 'muted' }, ready ? 'on this phone' : 'downloading to this phone'))
+    );
+  }
   const busy = S.ui.songBusy;
   const pick = h('input', {
     class: 'song-input',
     type: 'file',
     accept: 'audio/*,.mp3,.m4a',
-    'aria-label': 'Choose a sound file',
+    'aria-label': 'Set the team’s song',
     disabled: !!busy,
     onchange: async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -47,8 +58,8 @@ function songSection() {
       S.ui.songBusy = 'Uploading…';
       rerender();
       try {
-        await teamSong.upload(file);
-        toast(`Every phone on the team will now play ${file.name}.`);
+        const meta = await teamSong.upload(file);
+        toast(`Every phone on the team will now play ${meta.name}.`);
       } catch (err) {
         toast(err && err.userFacing ? err.message : 'The song was not saved. Check the signal and try again.', { kind: 'error' });
       }
@@ -56,40 +67,11 @@ function songSection() {
       rerender();
     },
   });
-  let state = null;
-  if (team) {
-    const ready = here && here.version === team.version;
-    state = h('p', { class: 'cloud-who' }, icon(ready ? 'check' : 'cloud'), h('strong', {}, team.name), h('span', { class: 'muted' }, ready ? 'on this phone' : 'downloading to this phone'));
-  }
   return section(
     'Chicken song',
-    'Plays on every phone when someone taps To make your day better. The file is kept in the team’s cloud data, where only people on the team list can get it, and each phone downloads it by itself. Once downloaded it plays without signal.',
-    state || h('p', { class: 'muted' }, 'No song yet. Choose a sound file and every phone on the team gets it.'),
-    h(
-      'div',
-      { class: 'button-row' },
-      h('label', { class: ['btn', team ? null : 'btn-primary', 'song-pick'] }, busy || (team ? 'Choose a different file' : 'Choose a sound file'), pick),
-      team && !busy
-        ? h(
-            'button',
-            {
-              class: 'btn btn-quiet',
-              type: 'button',
-              onclick: async () => {
-                try {
-                  await teamSong.remove();
-                  toast('Removed. The chicken comes out without a song.');
-                } catch (err) {
-                  toast(err && err.userFacing ? err.message : 'The song was not removed.', { kind: 'error' });
-                }
-                rerender();
-              },
-            },
-            'Remove'
-          )
-        : null
-    ),
-    h('p', { class: 'hint' }, 'To get the file onto your phone first, AirDrop or email it to yourself and save it to Files. A clip under about a minute works best.')
+    'Set the team’s song once. Every phone on the team then downloads it by itself and plays it with the chicken, also without signal. Once it is set, it stays: nobody can change or remove it from the app.',
+    h('div', { class: 'button-row' }, h('label', { class: ['btn', 'btn-primary', 'song-pick'] }, busy || 'Set the team’s song', pick)),
+    h('p', { class: 'hint' }, 'To get the file onto your phone first, AirDrop or email it to yourself and save it to Files. The file stays in the team’s cloud data, where only people on the team list can get it.')
   );
 }
 

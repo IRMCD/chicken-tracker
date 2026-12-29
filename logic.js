@@ -576,14 +576,10 @@
   }
 
   const HANDLERS = {
-    /** Sets (or with song: null, removes) the song the phones play with the chicken. */
+    /** Sets the song the phones play with the chicken. It is set once for the team and then stays. */
     'team.setSong'(d, a, ctx) {
-      if (a.song == null) {
-        if (!d.song) return { noop: true };
-        d.song = null;
-        log(d, ctx, { kind: 'data', text: 'Removed the chicken song' });
-        return {};
-      }
+      if (d.song) throw new UserError('The team’s chicken song is already set, so it can’t be changed.');
+      if (a.song == null) return { noop: true };
       const song = cleanSong(a.song);
       if (!song) throw new UserError('The song is missing some details. Try choosing the file again.');
       d.song = song;

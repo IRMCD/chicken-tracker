@@ -123,7 +123,6 @@ export async function restoreViaCloud(r) {
 export const teamSong = {
   upload: (file) => engine.uploadSong(file, byName()),
   download: () => (engine ? engine.downloadSong() : Promise.resolve(null)),
-  remove: () => engine.removeSong(byName()),
 };
 
 /** Phone: a bird's older log entries are fetched when its panel opens. */
