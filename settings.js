@@ -15,7 +15,7 @@ export function renderSettings() {
     h('div', { class: 'page-head' }, h('h1', { class: 'page-title' }, 'Settings')),
     initialsSection(),
     cloudSettings(),
-    isPhone() ? songSection() : null,
+    inCloud() ? songSection() : null,
     sitesSection(),
     statusesSection(),
     isPhone() ? null : dataSection(),
@@ -28,18 +28,20 @@ function section(title, lead, ...body) {
 }
 
 /**
- * Phone: the team's chicken song. Set once for the whole team; every phone downloads it by itself.
- * Once set it shows here as it is, with nothing to change.
+ * The team's chicken song, in cloud mode on a computer or a phone. Set once for the whole team;
+ * every phone downloads it by itself. Once set it shows here as it is, with nothing to change.
  */
 function songSection() {
   const team = S.data && S.data.song;
+  const phone = isPhone();
   if (team) {
-    const here = localSong();
+    const here = phone ? localSong() : null;
     const ready = here && here.version === team.version;
+    const where = phone ? (ready ? 'on this phone' : 'downloading to this phone') : 'set for the team';
     return section(
       'Chicken song',
       'Plays on every phone when someone taps To make your day better. It is set for the whole team and each phone downloads it by itself, then plays it without signal too.',
-      h('p', { class: 'cloud-who' }, icon(ready ? 'check' : 'cloud'), h('strong', {}, team.name), h('span', { class: 'muted' }, ready ? 'on this phone' : 'downloading to this phone'))
+      h('p', { class: 'cloud-who' }, icon(!phone || ready ? 'check' : 'cloud'), h('strong', {}, team.name), h('span', { class: 'muted' }, where))
     );
   }
   const busy = S.ui.songBusy;
@@ -61,7 +63,7 @@ function songSection() {
         const meta = await teamSong.upload(file);
         toast(`Every phone on the team will now play ${meta.name}.`);
       } catch (err) {
-        toast(err && err.userFacing ? err.message : 'The song was not saved. Check the signal and try again.', { kind: 'error' });
+        toast(err && err.userFacing ? err.message : 'The song was not saved. Check the internet connection and try again.', { kind: 'error' });
       }
       S.ui.songBusy = null;
       rerender();
@@ -69,9 +71,16 @@ function songSection() {
   });
   return section(
     'Chicken song',
-    'Set the team’s song once. Every phone on the team then downloads it by itself and plays it with the chicken, also without signal. Once it is set, it stays: nobody can change or remove it from the app.',
+    'Set the team’s song once. Every phone on the team then downloads it by itself and plays it when someone taps To make your day better, also without signal. Once it is set, it stays: nobody can change or remove it from the app.',
     h('div', { class: 'button-row' }, h('label', { class: ['btn', 'btn-primary', 'song-pick'] }, busy || 'Set the team’s song', pick)),
-    h('p', { class: 'hint' }, 'To get the file onto your phone first, AirDrop or email it to yourself and save it to Files. The file stays in the team’s cloud data, where only people on the team list can get it.')
+    h(
+      'p',
+      { class: 'hint' },
+      phone
+        ? 'To get the file onto your phone first, AirDrop or email it to yourself and save it to Files. '
+        : 'Pick the sound file on this computer, for example from Downloads. ',
+      'It goes in the team’s cloud data, where only people on the team list can get it.'
+    )
   );
 }
 

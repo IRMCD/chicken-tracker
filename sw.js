@@ -1,6 +1,6 @@
 /* Keeps the app's files on the phone so it opens at the sites without signal. The data itself is
    kept by Firebase on the phone. A new version of the app replaces these files on the next launch. */
-const CACHE = 'fct-1.2.0-9ad0537177';
+const CACHE = 'fct-1.2.1-55a0fbe34f';
 const FILES = [
   "./",
   "index.html",
