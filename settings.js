@@ -3,7 +3,8 @@ import { S, act, draft, setDraft, clearDraft, rerender } from './state.js';
 import { h, icon, textOn, toast } from './ui.js';
 import { exportExcel, backupNow, restoreBackup, chooseDataFolder, useDefaultFolder, openDataFolder, openBackupsFolder } from './actions.js';
 import { cloudSettings, isPhone, inCloud } from './cloud.js';
-import { localSong, chooseLocalSong, removeLocalSong } from './joy-song.js';
+import { localSong } from './joy-song.js';
+import { teamSong } from './cloud.js';
 
 const L = window.Logic;
 
@@ -26,41 +27,61 @@ function section(title, lead, ...body) {
   return h('section', { class: 'card set-section' }, h('h2', { class: 'card-title' }, title), lead && h('p', { class: 'set-lead' }, lead), body);
 }
 
-/** Phone: a sound file of the team's own for the chicken, kept on this phone. */
+/** Phone: the team's chicken song, kept in the team's cloud data and downloaded by every phone. */
 function songSection() {
-  const cur = localSong();
+  const team = S.data && S.data.song;
+  const here = localSong();
+  const busy = S.ui.songBusy;
   const pick = h('input', {
     class: 'song-input',
     type: 'file',
     accept: 'audio/*,.mp3,.m4a',
     'aria-label': 'Choose a sound file',
+    disabled: !!busy,
     onchange: async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      const r = await chooseLocalSong(file);
-      if (r.ok) toast(`The chicken now plays ${file.name}.`);
-      else if (r.error) toast(r.error, { kind: 'error' });
+      const sound = (file.type && file.type.startsWith('audio/')) || /\.(mp3|m4a|aac|wav)$/i.test(file.name);
+      if (!sound) return toast('Choose a sound file, like an MP3.', { kind: 'error' });
+      S.ui.songBusy = 'Uploading…';
+      rerender();
+      try {
+        await teamSong.upload(file);
+        toast(`Every phone on the team will now play ${file.name}.`);
+      } catch (err) {
+        toast(err && err.userFacing ? err.message : 'The song was not saved. Check the signal and try again.', { kind: 'error' });
+      }
+      S.ui.songBusy = null;
       rerender();
     },
   });
+  let state = null;
+  if (team) {
+    const ready = here && here.version === team.version;
+    state = h('p', { class: 'cloud-who' }, icon(ready ? 'check' : 'cloud'), h('strong', {}, team.name), h('span', { class: 'muted' }, ready ? 'on this phone' : 'downloading to this phone'));
+  }
   return section(
     'Chicken song',
-    'Plays when you tap To make your day better. Choose the sound file on each phone once: it stays on the phone, works without signal and plays without ads. Without one, the YouTube video plays instead.',
-    cur ? h('p', { class: 'cloud-who' }, icon('check'), h('strong', {}, cur.name), h('span', { class: 'muted' }, `${Math.max(1, Math.round(cur.size / 1024))} KB, on this phone`)) : null,
+    'Plays on every phone when someone taps To make your day better. The file is kept in the team’s cloud data, where only people on the team list can get it, and each phone downloads it by itself. Once downloaded it plays without signal.',
+    state || h('p', { class: 'muted' }, 'No song yet. Choose a sound file and every phone on the team gets it.'),
     h(
       'div',
       { class: 'button-row' },
-      h('label', { class: ['btn', cur ? null : 'btn-primary', 'song-pick'] }, cur ? 'Choose a different file' : 'Choose a sound file', pick),
-      cur
+      h('label', { class: ['btn', team ? null : 'btn-primary', 'song-pick'] }, busy || (team ? 'Choose a different file' : 'Choose a sound file'), pick),
+      team && !busy
         ? h(
             'button',
             {
               class: 'btn btn-quiet',
               type: 'button',
               onclick: async () => {
-                await removeLocalSong();
-                toast('Removed. The chicken plays the YouTube video again.');
+                try {
+                  await teamSong.remove();
+                  toast('Removed. The chicken comes out without a song.');
+                } catch (err) {
+                  toast(err && err.userFacing ? err.message : 'The song was not removed.', { kind: 'error' });
+                }
                 rerender();
               },
             },
@@ -68,7 +89,7 @@ function songSection() {
           )
         : null
     ),
-    h('p', { class: 'hint' }, 'To get the file onto the phone, AirDrop or email it to yourself and save it to Files.')
+    h('p', { class: 'hint' }, 'To get the file onto your phone first, AirDrop or email it to yourself and save it to Files. A clip under about a minute works best.')
   );
 }
 

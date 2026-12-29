@@ -341,7 +341,7 @@
 
     const history = (Array.isArray(raw.history) ? raw.history : []).filter((h) => h && typeof h === 'object' && typeof h.kind === 'string');
 
-    return Object.assign({}, raw, {
+    const out = Object.assign({}, raw, {
       app: APP_ID,
       schema: Number(raw.schema) === CLOUD_SCHEMA ? CLOUD_SCHEMA : FILE_SCHEMA,
       revision: Number.isFinite(raw.revision) ? raw.revision : 0,
@@ -353,6 +353,16 @@
       food: Object.assign({}, food, { items, entries }),
       history,
     });
+    const song = cleanSong(raw.song);
+    if (song) out.song = song;
+    else delete out.song;
+    return out;
+  }
+
+  /** The team's chicken song: which sound file the phones play. The file itself is kept elsewhere. */
+  function cleanSong(v) {
+    if (!v || typeof v !== 'object' || !str(v.version)) return null;
+    return { name: oneLine(v.name).slice(0, 120) || 'Chicken song', version: str(v.version), size: Math.max(0, Number(v.size) || 0), type: str(v.type) || 'audio/mpeg' };
   }
 
   // ---------- lookups ----------
@@ -566,6 +576,21 @@
   }
 
   const HANDLERS = {
+    /** Sets (or with song: null, removes) the song the phones play with the chicken. */
+    'team.setSong'(d, a, ctx) {
+      if (a.song == null) {
+        if (!d.song) return { noop: true };
+        d.song = null;
+        log(d, ctx, { kind: 'data', text: 'Removed the chicken song' });
+        return {};
+      }
+      const song = cleanSong(a.song);
+      if (!song) throw new UserError('The song is missing some details. Try choosing the file again.');
+      d.song = song;
+      log(d, ctx, { kind: 'data', text: 'Changed the chicken song to ' + song.name });
+      return {};
+    },
+
     'site.rename'(d, a, ctx) {
       const site = getSite(d, a.siteId);
       const name = cleanName(a.name, 'Enter a site name.');

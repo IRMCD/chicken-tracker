@@ -119,6 +119,13 @@ export async function restoreViaCloud(r) {
   }
 }
 
+/** The team's chicken song in the cloud (phone). */
+export const teamSong = {
+  upload: (file) => engine.uploadSong(file, byName()),
+  download: () => (engine ? engine.downloadSong() : Promise.resolve(null)),
+  remove: () => engine.removeSong(byName()),
+};
+
 /** Phone: a bird's older log entries are fetched when its panel opens. */
 export function birdOpened(birdId) {
   if (!engine || !isPhone() || !birdId || birdsLoaded.has(birdId)) return;

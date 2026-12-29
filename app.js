@@ -7,7 +7,7 @@ import { renderHistory } from './history.js';
 import { renderSettings } from './settings.js';
 import { renderWeekly } from './weekly.js';
 import { gateView, startCloud, cloudState, inCloud, isPhone, birdOpened, assetBase } from './cloud.js';
-import { startSong, stopSong, loadLocalSong } from './joy-song.js';
+import { startSong, stopSong, loadLocalSong, syncSong } from './joy-song.js';
 
 const VIEWS = { flock: renderFlock, weekly: renderWeekly, food: renderFood, history: renderHistory, settings: renderSettings };
 let lastTab = null;
@@ -51,6 +51,7 @@ function render() {
     drawer.hidden = true;
     drawer.replaceChildren();
   } else {
+    if (isPhone()) syncSong(S.data, () => S.ui.tab === 'settings' && render());
     renderDrawer(drawer);
     if (isPhone() && S.ui.sel) {
       const site = S.data.sites.find((s) => s.id === S.ui.sel.siteId);
@@ -144,7 +145,7 @@ function setupJoy() {
       // A fresh address each time so the animation starts from the beginning.
       box.append(h('img', { src: `${assetBase()}day-better.gif?play=${Date.now()}`, alt: 'A cartoon chicken spinning around a pole', width: '107', height: '114' }));
       if (isPhone()) {
-        startSong(box);
+        startSong(box, S.data);
         box.append(h('p', { class: 'joy-note' }, 'Tap the chicken to put it away.'));
       }
     }
@@ -187,7 +188,7 @@ async function init() {
   S.info = r.info;
   S.platform = r.info.platform || 'desktop';
   if (S.platform === 'phone' || r.info.cloud) startCloud();
-  if (S.platform === 'phone') loadLocalSong();
+  if (S.platform === 'phone') loadLocalSong().then(() => render());
 
   window.chickenApi.onDataChanged(({ data, source }) => {
     if (inCloud()) return; // the cloud is the source; the folder copy only follows it
