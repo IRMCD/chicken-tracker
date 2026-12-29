@@ -255,11 +255,59 @@ body.phone .toasts {
 body.phone .toast {
   max-width: 100%;
 }
+/* The chicken takes the middle of the screen, with its song's player under it. */
 body.phone .joy {
   position: fixed;
-  right: 10px;
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  inset: 0;
+  z-index: 50;
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   margin: 0;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  border: 0;
+  border-radius: 0;
+  background: rgba(19, 41, 63, 0.86);
+  box-shadow: none;
+  line-height: normal;
+}
+body.phone .joy[hidden] {
+  display: none;
+}
+body.phone .joy img {
+  box-sizing: border-box;
+  width: min(84vw, 420px, 52vh);
+  height: auto;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+}
+body.phone .joy-player {
+  width: min(84vw, 420px);
+  min-width: 200px;
+  height: max(200px, calc(min(84vw, 420px) * 0.5625));
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+body.phone .joy-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+body.phone .joy-player .joy-note {
+  padding: 18px;
+}
+body.phone .joy-note {
+  margin: 0;
+  color: #e8eef5;
+  font-size: 14px;
+  text-align: center;
 }
 body.phone .dialog {
   width: calc(100vw - 24px);

@@ -7,6 +7,7 @@ import { renderHistory } from './history.js';
 import { renderSettings } from './settings.js';
 import { renderWeekly } from './weekly.js';
 import { gateView, startCloud, cloudState, inCloud, isPhone, birdOpened, assetBase } from './cloud.js';
+import { startSong, stopSong } from './joy-song.js';
 
 const VIEWS = { flock: renderFlock, weekly: renderWeekly, food: renderFood, history: renderHistory, settings: renderSettings };
 let lastTab = null;
@@ -128,22 +129,31 @@ function showWarnings(list) {
 
 let lastExternalToast = 0;
 
-/** The "To make your day better" button shows the dancing chicken in the bottom right corner. */
+/**
+ * The "To make your day better" button shows the dancing chicken: in the bottom right corner on a
+ * computer, and big in the middle of the screen with its song on the phone.
+ */
 function setupJoy() {
   const btn = document.getElementById('joy-btn');
   const box = document.getElementById('joy');
   const show = (on) => {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (isPhone()) stopSong();
     box.replaceChildren();
     if (on) {
       // A fresh address each time so the animation starts from the beginning.
       box.append(h('img', { src: `${assetBase()}day-better.gif?play=${Date.now()}`, alt: 'A cartoon chicken spinning around a pole', width: '107', height: '114' }));
+      if (isPhone()) {
+        startSong(box);
+        box.append(h('p', { class: 'joy-note' }, 'Tap the chicken to put it away.'));
+      }
     }
     box.hidden = !on;
     document.body.classList.toggle('joy-on', on);
   };
   btn.addEventListener('click', () => show(box.hidden));
-  box.addEventListener('click', () => {
+  box.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.joy-player')) return; // using the song's player
     show(false);
     btn.focus();
   });
