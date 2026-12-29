@@ -3,6 +3,7 @@ import { S, act, draft, setDraft, clearDraft, rerender } from './state.js';
 import { h, icon, textOn, toast } from './ui.js';
 import { exportExcel, backupNow, restoreBackup, chooseDataFolder, useDefaultFolder, openDataFolder, openBackupsFolder } from './actions.js';
 import { cloudSettings, isPhone, inCloud } from './cloud.js';
+import { localSong, chooseLocalSong, removeLocalSong } from './joy-song.js';
 
 const L = window.Logic;
 
@@ -13,6 +14,7 @@ export function renderSettings() {
     h('div', { class: 'page-head' }, h('h1', { class: 'page-title' }, 'Settings')),
     initialsSection(),
     cloudSettings(),
+    isPhone() ? songSection() : null,
     sitesSection(),
     statusesSection(),
     isPhone() ? null : dataSection(),
@@ -22,6 +24,52 @@ export function renderSettings() {
 
 function section(title, lead, ...body) {
   return h('section', { class: 'card set-section' }, h('h2', { class: 'card-title' }, title), lead && h('p', { class: 'set-lead' }, lead), body);
+}
+
+/** Phone: a sound file of the team's own for the chicken, kept on this phone. */
+function songSection() {
+  const cur = localSong();
+  const pick = h('input', {
+    class: 'song-input',
+    type: 'file',
+    accept: 'audio/*,.mp3,.m4a',
+    'aria-label': 'Choose a sound file',
+    onchange: async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const r = await chooseLocalSong(file);
+      if (r.ok) toast(`The chicken now plays ${file.name}.`);
+      else if (r.error) toast(r.error, { kind: 'error' });
+      rerender();
+    },
+  });
+  return section(
+    'Chicken song',
+    'Plays when you tap To make your day better. Choose the sound file on each phone once: it stays on the phone, works without signal and plays without ads. Without one, the YouTube video plays instead.',
+    cur ? h('p', { class: 'cloud-who' }, icon('check'), h('strong', {}, cur.name), h('span', { class: 'muted' }, `${Math.max(1, Math.round(cur.size / 1024))} KB, on this phone`)) : null,
+    h(
+      'div',
+      { class: 'button-row' },
+      h('label', { class: ['btn', cur ? null : 'btn-primary', 'song-pick'] }, cur ? 'Choose a different file' : 'Choose a sound file', pick),
+      cur
+        ? h(
+            'button',
+            {
+              class: 'btn btn-quiet',
+              type: 'button',
+              onclick: async () => {
+                await removeLocalSong();
+                toast('Removed. The chicken plays the YouTube video again.');
+                rerender();
+              },
+            },
+            'Remove'
+          )
+        : null
+    ),
+    h('p', { class: 'hint' }, 'To get the file onto the phone, AirDrop or email it to yourself and save it to Files.')
+  );
 }
 
 function initialsSection() {

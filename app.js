@@ -7,7 +7,7 @@ import { renderHistory } from './history.js';
 import { renderSettings } from './settings.js';
 import { renderWeekly } from './weekly.js';
 import { gateView, startCloud, cloudState, inCloud, isPhone, birdOpened, assetBase } from './cloud.js';
-import { startSong, stopSong } from './joy-song.js';
+import { startSong, stopSong, loadLocalSong } from './joy-song.js';
 
 const VIEWS = { flock: renderFlock, weekly: renderWeekly, food: renderFood, history: renderHistory, settings: renderSettings };
 let lastTab = null;
@@ -187,6 +187,7 @@ async function init() {
   S.info = r.info;
   S.platform = r.info.platform || 'desktop';
   if (S.platform === 'phone' || r.info.cloud) startCloud();
+  if (S.platform === 'phone') loadLocalSong();
 
   window.chickenApi.onDataChanged(({ data, source }) => {
     if (inCloud()) return; // the cloud is the source; the folder copy only follows it
