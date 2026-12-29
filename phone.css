@@ -1,0 +1,286 @@
+/* Phone layout: the same screens as the Windows app, stacked for a narrow touch screen.
+   The tabs sit at the bottom within reach of a thumb; a spot opens as a full screen panel. */
+
+html,
+body.phone {
+  height: 100%;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+body.phone {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+body.phone #app {
+  height: 100vh;
+  height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'bar'
+    'banner'
+    'view';
+}
+
+/* ---------- top bar: name, then sync state and the chicken button ---------- */
+body.phone .appbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  height: auto;
+  padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
+}
+body.phone .brand {
+  min-width: 0;
+  font-size: 17px;
+}
+body.phone .brand span {
+  display: inline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Printing the board is a computer job. */
+body.phone .print-btn {
+  display: none;
+}
+body.phone .brand img {
+  width: 26px;
+  height: 26px;
+}
+body.phone .appbar-end {
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+}
+body.phone .savestate {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+body.phone .savestate.is-error {
+  color: #ffd98a;
+}
+body.phone .joy-btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* ---------- tabs along the bottom ---------- */
+body.phone .tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  height: auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  background: var(--navy);
+  box-shadow: 0 -2px 12px rgba(19, 41, 63, 0.22);
+}
+body.phone .tab {
+  justify-content: center;
+  height: 56px;
+  padding: 0 4px;
+  font-size: 15px;
+}
+body.phone .tab.is-active::after {
+  top: 0;
+  bottom: auto;
+  border-radius: 0 0 4px 4px;
+}
+body.phone.is-gated .tabs,
+body.phone.is-gated .joy-btn {
+  display: none;
+}
+
+/* ---------- pages ---------- */
+body.phone #view {
+  -webkit-overflow-scrolling: touch;
+}
+body.phone .page {
+  padding: 14px 12px calc(84px + env(safe-area-inset-bottom));
+}
+body.phone .page-head {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+body.phone .page-title {
+  font-size: 23px;
+}
+body.phone .card {
+  border-radius: var(--r-lg);
+}
+body.phone .btn {
+  height: 44px;
+}
+body.phone .btn-small {
+  height: 36px;
+}
+body.phone .icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+/* 16px text keeps Safari from zooming in on a field. */
+body.phone .input,
+body.phone select,
+body.phone textarea {
+  min-height: 44px;
+  font-size: 16px;
+}
+body.phone .button-row {
+  flex-wrap: wrap;
+}
+body.phone .toolbar {
+  gap: 8px;
+}
+body.phone .toolbar .search {
+  flex: 1 1 100%;
+}
+body.phone .legend {
+  margin-left: 0;
+}
+
+/* Flock board: one site per row, three birds across. */
+body.phone .sites,
+body.phone .food-list,
+body.phone .form-grid,
+body.phone .entry-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.phone .sites {
+  gap: 10px;
+}
+body.phone .site {
+  padding: 10px 10px 10px 6px;
+}
+body.phone .tile {
+  min-height: 74px;
+  padding: 7px 8px 6px;
+}
+
+/* A spot opens over the whole screen. */
+body.phone #drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: auto;
+  border: 0;
+  box-shadow: none;
+}
+body.phone .drawer-head {
+  padding: calc(env(safe-area-inset-top) + 12px) 10px 12px 16px;
+}
+body.phone .drawer-title {
+  font-size: 23px;
+}
+body.phone .drawer-body {
+  padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+body.phone.drawer-open .tabs {
+  display: none;
+}
+
+/* History as a list of cards instead of a six column table. */
+body.phone .history-table thead {
+  display: none;
+}
+body.phone .history-table,
+body.phone .history-table tbody {
+  display: block;
+}
+body.phone .history-table tr {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'date date date by'
+    'site spot band band'
+    'change change change change';
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+body.phone .history-table td {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+body.phone .history-table td:nth-child(1) {
+  grid-area: date;
+  font-weight: 700;
+}
+body.phone .history-table td:nth-child(2) {
+  grid-area: site;
+  color: var(--muted);
+}
+body.phone .history-table td:nth-child(3) {
+  grid-area: spot;
+  color: var(--muted);
+}
+body.phone .history-table td:nth-child(4) {
+  grid-area: band;
+}
+body.phone .history-table td:nth-child(5) {
+  grid-area: change;
+}
+body.phone .history-table td:nth-child(6) {
+  grid-area: by;
+  color: var(--muted);
+}
+body.phone .table-wrap {
+  overflow-x: auto;
+}
+
+/* Settings rows wrap instead of running off the screen. */
+body.phone .set-row {
+  flex-wrap: wrap;
+}
+body.phone .set-row .input {
+  flex: 1 1 160px;
+}
+
+/* Messages and the chicken sit above the tabs. */
+body.phone .toasts {
+  left: 10px;
+  right: 10px;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  transform: none;
+}
+body.phone .toast {
+  max-width: 100%;
+}
+body.phone .joy {
+  position: fixed;
+  right: 10px;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  margin: 0;
+}
+body.phone .dialog {
+  width: calc(100vw - 24px);
+  max-width: 480px;
+}
+
+/* Sign in screen */
+body.phone .gate {
+  padding: 18px 12px calc(30px + env(safe-area-inset-bottom));
+}
+body.phone .gate-card {
+  padding: 22px 18px 20px;
+}
+
+/* Tablets get the phone app too; keep lines from getting too long. */
+@media (min-width: 760px) {
+  body.phone .page {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  body.phone .sites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
